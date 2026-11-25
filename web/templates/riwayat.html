@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Riwayat Analisis | KopiLens</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/analisis.css') }}"
+    />
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/history.css') }}"
+    />
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div>
+            <div class="brand">
+                <div class="logo">K</div>
+
+                <div>
+                    <h2>KopiLens</h2>
+                    <small>COFFEE COLOR ANALYSIS</small>
+                </div>
+            </div>
+
+            <p class="menu-title">MENU UTAMA</p>
+
+            <nav>
+                <a href="/">⌂ &nbsp; Dashboard</a>
+                <a href="/analisis">◉ &nbsp; Analisis Citra</a>
+                <a class="active" href="/riwayat">▤ &nbsp; Riwayat Analisis</a>
+                <a href="/referensi">▥ &nbsp; Data Referensi</a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="coffee-note">
+                <span>☕</span>
+                <h4>Kenali warna, pahami roasting.</h4>
+                <p>
+                    Analisis karakteristik warna biji kopi
+                    melalui pengolahan citra digital.
+                </p>
+            </div>
+
+            <small>KopiLens Web · Versi 1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <span>
+                Halaman / <strong>Riwayat Analisis</strong>
+            </span>
+
+            <span class="status">● Sistem siap digunakan</span>
+        </header>
+
+        <section class="content">
+
+            <!-- PAGE HEADER -->
+            <div class="history-header">
+
+                <div>
+                    <p class="eyebrow">ANALYSIS HISTORY</p>
+
+                    <h1>Riwayat Analisis</h1>
+
+                    <p>
+                        Pantau dan lihat kembali hasil analisis
+                        citra biji kopi yang telah tersimpan.
+                    </p>
+                </div>
+
+                <a href="/analisis" class="button">
+                    + Analisis Baru
+                </a>
+
+            </div>
+
+            <!-- ERROR -->
+            {% if error %}
+                <div class="alert-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <!-- SUMMARY -->
+            <div class="history-summary">
+
+                <div class="history-card">
+                    <p>Total Analisis</p>
+                    <h2>{{ total_analisis }}</h2>
+                </div>
+
+                <div class="history-card">
+                    <p>Green</p>
+                    <h2>{{ jumlah_kategori.Green }}</h2>
+                </div>
+
+                <div class="history-card">
+                    <p>Light</p>
+                    <h2>{{ jumlah_kategori.Light }}</h2>
+                </div>
+
+                <div class="history-card">
+                    <p>Medium</p>
+                    <h2>{{ jumlah_kategori.Medium }}</h2>
+                </div>
+
+                <div class="history-card">
+                    <p>Dark</p>
+                    <h2>{{ jumlah_kategori.Dark }}</h2>
+                </div>
+
+            </div>
+
+            <!-- HISTORY TABLE -->
+            <div class="history-panel">
+
+                <h3>Data Riwayat Analisis</h3>
+
+                <p>
+                    Daftar hasil analisis berdasarkan waktu penyimpanan terbaru.
+                </p>
+
+                {% if riwayat %}
+
+                <div class="table-wrapper">
+
+                    <table class="history-table">
+
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Nama File</th>
+                                <th>Tanggal Analisis</th>
+                                <th>Resolusi</th>
+                                <th>Kategori Terdekat</th>
+                                <th>Skor Kemiripan</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for data in riwayat %}
+
+                            <tr>
+                                <td>{{ loop.index }}</td>
+
+                                <td>{{ data.nama_file }}</td>
+
+                                <td>
+                                    {% if data.tanggal_analisis %}
+                                        {{ data.tanggal_analisis.strftime('%d-%m-%Y %H:%M') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ data.lebar_gambar }} ×
+                                    {{ data.tinggi_gambar }} px
+                                </td>
+
+                                <td>
+                                    <span class="category">
+                                        {{ data.kategori_prediksi }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if data.skor_kemiripan is not none %}
+                                        {{ "%.2f"|format(data.skor_kemiripan) }}%
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-history">
+
+                    <h3>Belum Ada Riwayat Analisis</h3>
+
+                    <p>
+                        Hasil analisis yang tersimpan akan
+                        ditampilkan di halaman ini.
+                    </p>
+
+                    <a href="/analisis" class="button">
+                        Mulai Analisis
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- FOOTER -->
+            <footer>
+                <span>KopiLens · Digital Image Processing</span>
+                <span>Riwayat Analisis Citra Biji Kopi</span>
+            </footer>
+
+        </section>
+    </main>
+
+</div>
+</body>
+</html>

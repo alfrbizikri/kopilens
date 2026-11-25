@@ -1,0 +1,31 @@
+# Virtual environment
+.venv/
+.venv-web/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment dan credential
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+
+# File sementara
+*.log
+.DS_Store
+Thumbs.db
+
+# Arsip dan eksperimen
+archive.zip
+experiments/
+
+# Hasil pemeriksaan sementara
+hasil_uji_segmentasi/
+pemeriksaan_lintas_train_test/
+pemeriksaan_phash/

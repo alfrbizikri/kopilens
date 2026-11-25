@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Analisis Citra | KopiLens</title>
+
+    <!-- CSS KHUSUS HALAMAN ANALISIS -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/analisis.css') }}"
+    />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+
+  <body>
+    <div class="layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">K</div>
+          <div>
+            <h2>KopiLens</h2>
+            <small>COFFEE COLOR ANALYSIS</small>
+          </div>
+        </div>
+
+        <p class="menu-title">MENU UTAMA</p>
+
+        <nav>
+          <a href="/">⌂ &nbsp; Dashboard</a>
+          <a class="active" href="/analisis">◉ &nbsp; Analisis Citra</a>
+          <a href="/riwayat">▤ &nbsp; Riwayat Analisis</a>
+          <a href="/referensi">▥ &nbsp; Data Referensi</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="coffee-note">
+            <span>☕</span>
+            <h4>Kenali warna, pahami roasting.</h4>
+            <p>
+              Analisis karakteristik warna biji kopi melalui pengolahan citra
+              digital.
+            </p>
+          </div>
+
+          <small>KopiLens Web · Versi 1.0</small>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main">
+        <header class="topbar">
+          <span>Halaman / <strong>Analisis Citra</strong></span>
+          <span class="status">● Sistem siap digunakan</span>
+        </header>
+
+        <section class="content">
+          <!-- JUDUL HALAMAN -->
+          <div class="analysis-heading">
+            <div>
+              <p class="eyebrow">IMAGE PROCESSING</p>
+              <h1>Analisis Citra Biji Kopi</h1>
+              <p>
+                Unggah citra untuk menjalankan segmentasi dan analisis warna
+                menggunakan histogram HSV.
+              </p>
+            </div>
+
+            <a class="back-link" href="/"> ← Kembali ke Dashboard </a>
+          </div>
+
+          <!-- PESAN ERROR -->
+          {% if error %}
+          <div class="alert-error">{{ error }}</div>
+          {% endif %}
+
+          <!-- FORM UPLOAD -->
+          <section class="panel upload-panel">
+            <h3>Unggah Gambar</h3>
+
+            <p>
+              Pilih foto biji kopi dengan format PNG, JPG, JPEG, atau BMP.
+              Ukuran maksimum 15 MB.
+            </p>
+
+            <form
+              method="POST"
+              enctype="multipart/form-data"
+              class="upload-form"
+            >
+              <input
+                type="file"
+                name="gambar"
+                accept=".png,.jpg,.jpeg,.bmp"
+                required
+              />
+
+              <button type="submit" class="button">Proses Analisis</button>
+            </form>
+          </section>
+
+          <!-- HASIL ANALISIS -->
+          {% if result %}
+
+          <div
+            class="{% if result.database_saved %}alert-success{% else %}alert-error{% endif %}"
+          >
+            {{ result.database_message }}
+          </div>
+
+          <section class="result-section">
+            <!-- INFORMASI FILE -->
+            <div class="section-title">
+              <h3>Hasil Analisis</h3>
+
+              <p>
+                File: {{ result.filename }} · Resolusi: {{ result.width }} × {{
+                result.height }} piksel
+              </p>
+            </div>
+
+            <!-- HASIL KATEGORI -->
+            <div class="prediction-card">
+              <div>
+                <span class="result-label"> KATEGORI TERDEKAT </span>
+
+                <h2>{{ result.nearest_category }}</h2>
+
+                <p>Skor kemiripan Histogram Intersection HSV</p>
+              </div>
+
+              <div class="score">
+                {{ "%.2f"|format(result.highest_score) }}%
+              </div>
+            </div>
+
+            <!-- SKOR SETIAP KATEGORI -->
+            <div class="score-grid">
+              {% for category in ["Green", "Light", "Medium", "Dark"] %}
+
+              <div class="score-item">
+                <span>{{ category }}</span>
+
+                <strong> {{ "%.2f"|format(result.scores[category]) }}% </strong>
+              </div>
+
+              {% endfor %}
+            </div>
+
+            <p class="disclaimer">
+              Skor kemiripan menunjukkan kesesuaian distribusi histogram, bukan
+              probabilitas atau jaminan akurasi prediksi.
+            </p>
+
+            <!-- TAHAPAN SEGMENTASI -->
+            <div class="section-title">
+              <h3>Tahapan Segmentasi</h3>
+
+              <p>Perbandingan citra pada setiap tahap segmentasi V8.</p>
+            </div>
+
+            <div class="image-grid">
+              <div class="image-card">
+                <h4>Gambar Asli</h4>
+                <img src="{{ result.images.original }}" alt="Gambar asli" />
+              </div>
+
+              <div class="image-card">
+                <h4>Jarak LAB A-B</h4>
+                <img src="{{ result.images.distance }}" alt="Jarak LAB A-B" />
+              </div>
+
+              <div class="image-card">
+                <h4>Kandidat Otsu</h4>
+                <img src="{{ result.images.otsu }}" alt="Kandidat Otsu" />
+              </div>
+
+              <div class="image-card">
+                <h4>Mask GrabCut</h4>
+                <img src="{{ result.images.grabcut }}" alt="Mask GrabCut" />
+              </div>
+
+              <div class="image-card">
+                <h4>Mask Final</h4>
+                <img src="{{ result.images.final_mask }}" alt="Mask final" />
+              </div>
+
+              <div class="image-card">
+                <h4>Hasil Segmentasi</h4>
+                <img
+                  src="{{ result.images.segmented }}"
+                  alt="Hasil segmentasi"
+                />
+              </div>
+            </div>
+
+            <!-- EKSTRAKSI FITUR -->
+            <div class="section-title">
+              <h3>Ekstraksi Fitur Warna</h3>
+
+              <p>Nilai rata-rata warna dari piksel objek hasil segmentasi.</p>
+            </div>
+
+            <div class="feature-grid">
+              <!-- RGB -->
+              <div class="panel feature-card">
+                <h3>RGB</h3>
+
+                <p>
+                  Red (R):
+                  <strong>{{ result.rgb.R }}</strong>
+                </p>
+
+                <p>
+                  Green (G):
+                  <strong>{{ result.rgb.G }}</strong>
+                </p>
+
+                <p>
+                  Blue (B):
+                  <strong>{{ result.rgb.B }}</strong>
+                </p>
+              </div>
+
+              <!-- HSV -->
+              <div class="panel feature-card">
+                <h3>HSV</h3>
+
+                <p>
+                  Hue (H):
+                  <strong>{{ result.hsv.H }}</strong>
+                </p>
+
+                <p>
+                  Saturation (S):
+                  <strong>{{ result.hsv.S }}</strong>
+                </p>
+
+                <p>
+                  Value (V):
+                  <strong>{{ result.hsv.V }}</strong>
+                </p>
+              </div>
+
+              <!-- INFORMASI PIKSEL -->
+              <div class="panel feature-card">
+                <h3>Informasi Piksel</h3>
+
+                <p>
+                  Total:
+                  <strong>
+                    {{ "{:,}".format(result.total_pixels).replace(",", ".") }}
+                  </strong>
+                </p>
+
+                <p>
+                  Objek:
+                  <strong>
+                    {{ "{:,}".format(result.object_pixels).replace(",", ".") }}
+                  </strong>
+                </p>
+
+                <p>
+                  Latar:
+                  <strong>
+                    {{ "{:,}".format(result.background_pixels).replace(",", ".")
+                    }}
+                  </strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- HISTOGRAM -->
+            <div class="section-title">
+              <h3>Visualisasi Histogram</h3>
+
+              <p>Distribusi intensitas warna pada objek biji kopi.</p>
+            </div>
+
+            <div class="chart-grid">
+              <div class="panel">
+                <h3>Histogram RGB</h3>
+                <canvas id="rgbChart"></canvas>
+              </div>
+
+              <div class="panel">
+                <h3>Histogram HSV</h3>
+                <canvas id="hsvChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- DATA HISTOGRAM DARI FLASK -->
+          <script id="rgb-data" type="application/json">
+            {{ result.histogram_rgb | tojson }}
+          </script>
+
+          <script id="hsv-data" type="application/json">
+            {{ result.histogram_hsv | tojson }}
+          </script>
+
+          <!-- JAVASCRIPT CHART -->
+          <script>
+            // Mengambil data histogram dari HTML
+            const rgbData = JSON.parse(
+              document.getElementById("rgb-data").textContent,
+            );
+
+            const hsvData = JSON.parse(
+              document.getElementById("hsv-data").textContent,
+            );
+
+            // LABEL HISTOGRAM
+            const labels = Array.from({ length: 256 }, (_, i) => i);
+
+            // HISTOGRAM RGB
+            new Chart(document.getElementById("rgbChart"), {
+              type: "line",
+
+              data: {
+                labels: labels,
+
+                datasets: [
+                  {
+                    label: "Red",
+                    data: rgbData.R,
+                    borderColor: "#d9534f",
+                    pointRadius: 0,
+                    borderWidth: 1.5,
+                  },
+
+                  {
+                    label: "Green",
+                    data: rgbData.G,
+                    borderColor: "#4b9560",
+                    pointRadius: 0,
+                    borderWidth: 1.5,
+                  },
+
+                  {
+                    label: "Blue",
+                    data: rgbData.B,
+                    borderColor: "#477fbd",
+                    pointRadius: 0,
+                    borderWidth: 1.5,
+                  },
+                ],
+              },
+
+              options: {
+                responsive: true,
+                maintainAspectRatio: true,
+
+                interaction: {
+                  intersect: false,
+                  mode: "index",
+                },
+
+                scales: {
+                  x: {
+                    title: {
+                      display: true,
+                      text: "Intensitas (0–255)",
+                    },
+                  },
+
+                  y: {
+                    title: {
+                      display: true,
+                      text: "Frekuensi piksel",
+                    },
+                  },
+                },
+              },
+            });
+
+            // HISTOGRAM HSV
+            new Chart(document.getElementById("hsvChart"), {
+              type: "line",
+
+              data: {
+                labels: labels,
+
+                datasets: [
+                  {
+                    label: "Hue (0–179)",
+                    data: hsvData.H.concat(Array(76).fill(null)),
+                    borderColor: "#d58b36",
+                    pointRadius: 0,
+                    borderWidth: 1.5,
+                  },
+
+                  {
+                    label: "Saturation",
+                    data: hsvData.S,
+                    borderColor: "#8462a8",
+                    pointRadius: 0,
+                    borderWidth: 1.5,
+                  },
+
+                  {
+                    label: "Value",
+                    data: hsvData.V,
+                    borderColor: "#777777",
+                    pointRadius: 0,
+                    borderWidth: 1.5,
+                  },
+                ],
+              },
+
+              options: {
+                responsive: true,
+                maintainAspectRatio: true,
+
+                interaction: {
+                  intersect: false,
+                  mode: "index",
+                },
+
+                scales: {
+                  x: {
+                    title: {
+                      display: true,
+                      text: "Bin intensitas",
+                    },
+                  },
+
+                  y: {
+                    title: {
+                      display: true,
+                      text: "Frekuensi piksel",
+                    },
+                  },
+                },
+              },
+            });
+          </script>
+
+          {% endif %}
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

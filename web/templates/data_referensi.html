@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Referensi | KopiLens</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/analisis.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/reference.css') }}"
+    >
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div>
+            <div class="brand">
+                <div class="logo">K</div>
+
+                <div>
+                    <h2>KopiLens</h2>
+                    <small>COFFEE COLOR ANALYSIS</small>
+                </div>
+            </div>
+
+            <p class="menu-title">MENU UTAMA</p>
+
+            <nav>
+                <a href="/">⌂ &nbsp; Dashboard</a>
+                <a href="/analisis">◉ &nbsp; Analisis Citra</a>
+                <a href="/riwayat">▤ &nbsp; Riwayat Analisis</a>
+                <a class="active" href="/referensi">▥ &nbsp; Data Referensi</a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <div class="coffee-note">
+                <span>☕</span>
+
+                <h4>Kenali warna, pahami roasting.</h4>
+
+                <p>
+                    Analisis karakteristik warna biji kopi
+                    melalui pengolahan citra digital.
+                </p>
+            </div>
+
+            <small>KopiLens Web · Versi 1.0</small>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="topbar">
+            <span>
+                Halaman / <strong>Data Referensi</strong>
+            </span>
+
+            <span class="status">
+                ● Sistem siap digunakan
+            </span>
+        </header>
+
+        <section class="reference-page">
+
+            <div class="reference-content">
+
+                <!-- HEADER -->
+                <div class="reference-heading">
+
+                    <div>
+                        <p class="eyebrow">REFERENCE DATA</p>
+
+                        <h1>Data Referensi Biji Kopi</h1>
+
+                        <p>
+                            Kumpulan data acuan berdasarkan tingkat roasting
+                            yang digunakan dalam perbandingan histogram HSV
+                            pada sistem KopiLens.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- SUMMARY -->
+                <div class="reference-summary">
+
+                    <div class="reference-card">
+                        <p>Total Data Referensi</p>
+                        <h2>794</h2>
+                        <small>Gambar pada dataset train</small>
+                    </div>
+
+                    <div class="reference-card">
+                        <p>Jumlah Kategori</p>
+                        <h2>4</h2>
+                        <small>Green · Light · Medium · Dark</small>
+                    </div>
+
+                </div>
+
+                <!-- CATEGORY -->
+                <div class="section-title">
+                    <h3>Kategori Referensi</h3>
+
+                    <p>
+                        Distribusi gambar acuan untuk setiap tingkat roasting.
+                    </p>
+                </div>
+
+                <div class="category-grid">
+
+                    <div class="category-card">
+                        <h3>Green</h3>
+                        <p>Biji kopi sebelum proses roasting.</p>
+                        <div class="category-count">199 Gambar</div>
+                    </div>
+
+                    <div class="category-card">
+                        <h3>Light</h3>
+                        <p>Biji kopi dengan tingkat sangrai ringan.</p>
+                        <div class="category-count">200 Gambar</div>
+                    </div>
+
+                    <div class="category-card">
+                        <h3>Medium</h3>
+                        <p>Biji kopi dengan tingkat sangrai sedang.</p>
+                        <div class="category-count">200 Gambar</div>
+                    </div>
+
+                    <div class="category-card">
+                        <h3>Dark</h3>
+                        <p>Biji kopi dengan tingkat sangrai gelap.</p>
+                        <div class="category-count">195 Gambar</div>
+                    </div>
+
+                </div>
+
+                <!-- TABLE -->
+                <div class="reference-table-panel">
+
+                    <h3>Ringkasan Dataset Referensi</h3>
+
+                    <p>
+                        Distribusi gambar yang digunakan sebagai
+                        data acuan sistem KopiLens.
+                    </p>
+
+                    <div class="table-scroll">
+
+                        <table class="reference-table">
+
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Kategori</th>
+                                    <th>Jumlah Gambar</th>
+                                    <th>Jenis Data</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Green</td>
+                                    <td>199</td>
+                                    <td>Train</td>
+                                </tr>
+
+                                <tr>
+                                    <td>2</td>
+                                    <td>Light</td>
+                                    <td>200</td>
+                                    <td>Train</td>
+                                </tr>
+
+                                <tr>
+                                    <td>3</td>
+                                    <td>Medium</td>
+                                    <td>200</td>
+                                    <td>Train</td>
+                                </tr>
+
+                                <tr>
+                                    <td>4</td>
+                                    <td>Dark</td>
+                                    <td>195</td>
+                                    <td>Train</td>
+                                </tr>
+                            </tbody>
+
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2">Total</th>
+                                    <th>794</th>
+                                    <th>Train</th>
+                                </tr>
+                            </tfoot>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- INFORMATION -->
+                <div class="reference-info">
+
+                    <strong>Informasi Penggunaan Data Referensi</strong>
+
+                    <p>
+                        Data referensi digunakan sebagai pembanding
+                        distribusi warna pada citra biji kopi.
+                        Sistem menghitung histogram HSV dari objek
+                        hasil segmentasi, kemudian membandingkannya
+                        dengan histogram referensi menggunakan
+                        metode Histogram Intersection.
+                    </p>
+
+                    <p>
+                        Kategori dengan nilai kemiripan tertinggi
+                        ditampilkan sebagai kategori terdekat.
+                        Nilai kemiripan bukan merupakan probabilitas.
+                    </p>
+
+                </div>
+
+                <!-- FOOTER -->
+                <footer class="reference-footer">
+                    <span>KopiLens · Digital Image Processing</span>
+                    <span>Data Referensi Histogram HSV</span>
+                </footer>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

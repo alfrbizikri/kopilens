@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KopiLens — Analisis Warna Biji Kopi</title>
+    <meta
+      name="description"
+      content="KopiLens membaca warna biji kopi dan menentukan tingkat roastingnya — Green, Light, Medium, atau Dark."
+    />
+    <meta name="theme-color" content="#0d2217" />
+
+    <link rel="preload" href="{{ url_for('static', filename='assets/fonts/cormorant-garamond-latin-500-normal.woff2') }}" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="{{ url_for('static', filename='assets/fonts/jost-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="{{ url_for('static', filename='assets/beans/green-hero.png') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
+  </head>
+
+  <body data-theme="green">
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- ============================== HEADER ============================== -->
+    <header class="nav" id="nav">
+      <a class="logo" href="#home" aria-label="Beranda KopiLens">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <ellipse cx="16" cy="16" rx="9.5" ry="13" transform="rotate(32 16 16)" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M10.5 24.5c3-3.2 3.2-6.4 1.2-8.8s-1.8-5.6 1.6-8.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(32 16 16)" />
+        </svg>
+        <span class="logo-word">Kopi<em>Lens</em></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+        <!-- Flask routes from the existing project: /  /analisis  /riwayat  /referensi -->
+        <a href="/" class="is-active" data-link>Beranda</a>
+        <a href="/analisis" data-link>Analisis</a>
+        <a href="/riwayat" data-link>Riwayat</a>
+        <a href="/referensi" data-link>Data Referensi</a>
+      </nav>
+
+      <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main id="home">
+      <!-- ============================== HERO ============================== -->
+      <section class="hero" id="hero" aria-label="Pemilih tingkat roasting">
+        <!-- background layers -->
+        <div class="bg bg-base bg-green" id="bgBase"></div>
+        <div class="bg bg-wipe" id="bgWipe"></div>
+        <div class="vignette" aria-hidden="true"></div>
+
+        <!-- huge editorial type -->
+        <div class="bigtype" aria-hidden="true"><span id="bigType">Green Beans</span></div>
+
+        <!-- floating decorative beans (generated in JS) -->
+        <div class="floaters floaters--back" id="floatBack" aria-hidden="true"></div>
+
+        <!-- main bean -->
+        <div class="stage" id="stage">
+          <div class="bean-glow" id="beanGlow"></div>
+<!-- rotating ring of text -->
+          <div class="ring" id="ring" aria-hidden="true">
+            <svg viewBox="0 0 600 600">
+              <defs><path id="ringPath" d="M300,300 m-262,0 a262,262 0 1,1 524,0 a262,262 0 1,1 -524,0" /></defs>
+              <circle cx="300" cy="300" r="290" class="ring-line" />
+              <circle cx="300" cy="300" r="236" class="ring-line ring-line--dash" />
+              <text class="ring-text" textLength="1640" lengthAdjust="spacing"><textPath href="#ringPath" id="ringText" startOffset="0"></textPath></text>
+            </svg>
+          </div>
+          <div class="bean-wrap" id="beanWrap">
+            <img class="bean-img" id="beanImg" src="{{ url_for('static', filename='assets/beans/green-hero.png') }}" alt="Tumpukan biji kopi hijau mentah" width="1328" height="1140" decoding="async" fetchpriority="high" />
+          </div>
+          <div class="bean-shadow" id="beanShadow"></div>
+        </div>
+
+        <div class="floaters floaters--front" id="floatFront" aria-hidden="true"></div>
+
+        <!-- copy (left) -->
+        <div class="hero-copy">
+          <p class="eyebrow"><span id="eyebrowIdx">01</span><i></i><span id="eyebrowLabel">Belum disangrai</span></p>
+          <h1 class="headline" id="headline" aria-live="polite">
+            <span class="line"><span class="line-in">Biji Kopi Hijau Mentah</span></span>
+            <span class="line"><span class="line-in"><em>&amp; Asal Alami</em></span></span>
+          </h1>
+          <p class="desc mask-block"><span id="descText" class="mask-in">Biji mentah yang belum disangrai dengan kulit hijau zaitun–sage yang sejuk dan permukaan kusam. Acuan warna bagi semua tingkat roasting.</span></p>
+
+          <ul class="traits" id="traits">
+            <li><small>Warna</small><b>Zaitun – sage</b></li>
+            <li><small>Kecerahan</small><b>Sedang</b></li>
+            <li><small>Permukaan</small><b>Kusam, kering</b></li>
+          </ul>
+
+          <div class="cta-row">
+            <a href="/analisis" class="btn" id="cta">
+              <span class="btn-fill"></span>
+              <span class="btn-label">Mulai Analisis</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- selector (right) -->
+        <aside class="picker" aria-label="Pilih tingkat roasting">
+          <h2 class="picker-title">Empat tingkat roasting,<br /><em>satu bahasa warna</em></h2>
+          <p class="picker-sub">Pilih satu tingkat untuk melihat ciri warnanya di bawah lensa.</p>
+
+          <div class="tiles" role="tablist" aria-label="Tingkat roasting" id="tiles">
+            <button class="tile is-active" role="tab" aria-selected="true" data-roast="green">
+              <span class="tile-img"><img src="{{ url_for('static', filename='assets/beans/green-card.png') }}" alt="" loading="eager" /></span>
+              <span class="tile-name">Green</span>
+              <span class="tile-num">01</span>
+            </button>
+            <button class="tile" role="tab" aria-selected="false" data-roast="light">
+              <span class="tile-img"><img src="{{ url_for('static', filename='assets/beans/light-card.png') }}" alt="" loading="eager" /></span>
+              <span class="tile-name">Light</span>
+              <span class="tile-num">02</span>
+            </button>
+            <button class="tile" role="tab" aria-selected="false" data-roast="medium">
+              <span class="tile-img"><img src="{{ url_for('static', filename='assets/beans/medium-card.png') }}" alt="" loading="eager" /></span>
+              <span class="tile-name">Medium</span>
+              <span class="tile-num">03</span>
+            </button>
+            <button class="tile" role="tab" aria-selected="false" data-roast="dark">
+              <span class="tile-img"><img src="{{ url_for('static', filename='assets/beans/dark-card.png') }}" alt="" loading="eager" /></span>
+              <span class="tile-name">Dark</span>
+              <span class="tile-num">04</span>
+            </button>
+          </div>
+
+          <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        </aside>
+
+        <!-- bottom bar -->
+        <div class="hero-foot">
+          <div class="counter" aria-hidden="true"><b id="counterNow">01</b><i></i><span>04</span></div>
+          <a class="scroll-cue" href="#overview"><span>Gulir</span><i></i></a>
+          <p class="hero-title">Analisis Karakteristik Warna Biji Kopi Berdasarkan Tingkat Roasting Menggunakan Histogram Citra Digital.</p>
+        </div>
+      </section>
+
+      <!-- ============================== A · OVERVIEW ============================== -->
+      <section class="section overview" id="overview">
+        <div class="wrap">
+          <header class="sec-head reveal">
+            <p class="kicker">A — Ikhtisar Sistem</p>
+            <h2>Sistem sederhana untuk membaca <em>warna kopi.</em></h2>
+          </header>
+
+          <!-- Demo values. In Flask: data-count="{{ total_analisis }}" etc. -->
+          <dl class="stats">
+            <div class="stat reveal">
+              <dt>Total analisis citra</dt>
+              <dd><span class="num" data-count="200">0</span></dd>
+              <p>Foto biji kopi yang telah diproses dan tersimpan di riwayat.</p>
+            </div>
+            <div class="stat reveal">
+              <dt>Dataset referensi</dt>
+              <dd><span class="num" data-count="794">0</span><small>citra</small></dd>
+              <p>Sampel berlabel yang menentukan ciri warna tiap tingkat roasting.</p>
+            </div>
+            <div class="stat reveal">
+              <dt>Kategori roasting</dt>
+              <dd><span class="num" data-count="4">0</span></dd>
+              <p>Green · Light · Medium · Dark.</p>
+            </div>
+            <div class="stat stat--method reveal">
+              <dt>Metode analisis</dt>
+              <dd class="method">Histogram HSV<br /><em>Intersection</em></dd>
+              <p>Sebaran warna dibandingkan bin demi bin dengan setiap referensi.</p>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ============================== B · HOW IT WORKS ============================== -->
+      <section class="section how" id="how">
+        <div class="wrap">
+          <header class="sec-head reveal">
+            <p class="kicker">B — Cara Kerja</p>
+            <h2>Dari satu foto <em>menjadi tingkat roasting.</em></h2>
+          </header>
+
+          <ol class="steps" id="steps">
+            <li class="step">
+              <span class="step-n">01</span>
+              <svg viewBox="0 0 48 48" class="step-ico" aria-hidden="true"><path d="M24 33V10M15 18l9-9 9 9M8 31v7h32v-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>Unggah citra biji kopi</h3>
+              <p>Foto biji kopi di atas permukaan polos — JPG, PNG, atau BMP.</p>
+            </li>
+            <li class="step">
+              <span class="step-n">02</span>
+              <svg viewBox="0 0 48 48" class="step-ico" aria-hidden="true"><ellipse cx="24" cy="24" rx="9" ry="13" transform="rotate(35 24 24)" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="36" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 4"/></svg>
+              <h3>Segmentasi citra</h3>
+              <p>Biji dipisahkan dari latar sehingga hanya piksel biji yang dihitung.</p>
+            </li>
+            <li class="step">
+              <span class="step-n">03</span>
+              <svg viewBox="0 0 48 48" class="step-ico" aria-hidden="true"><circle cx="18" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="30" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="24" cy="30" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <h3>Ekstraksi fitur RGB &amp; HSV</h3>
+              <p>Warna diukur di dua ruang warna: yang ditangkap kamera dan yang dirasakan mata.</p>
+            </li>
+            <li class="step">
+              <span class="step-n">04</span>
+              <svg viewBox="0 0 48 48" class="step-ico" aria-hidden="true"><path d="M8 40V28M16 40V16M24 40V10M32 40V20M40 40V30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <h3>Perbandingan histogram HSV</h3>
+              <p>Histogram biji diiriskan dengan referensi tiap kategori.</p>
+            </li>
+            <li class="step">
+              <span class="step-n">05</span>
+              <svg viewBox="0 0 48 48" class="step-ico" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 24.5l5.5 5.5L32.5 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>Tampilkan kategori roasting terdekat</h3>
+              <p>Kemiripan tertinggi menang dan ditampilkan beserta skornya.</p>
+            </li>
+            <span class="steps-line" id="stepsLine" aria-hidden="true"></span>
+          </ol>
+
+          <!-- histogram intersection illustration -->
+          <figure class="hist reveal" id="hist">
+            <div class="hist-text">
+              <p class="kicker">Irisan histogram</p>
+              <h3>Irisan itulah <em>jawabannya.</em></h3>
+              <p>
+                Setiap tingkat roasting punya sebaran hue sendiri. KopiLens mengukur seberapa besar histogram
+                sebuah biji masuk ke dalam referensi — semakin besar irisannya, semakin dekat kecocokannya.
+              </p>
+              <div class="hist-score">
+                <small>Kemiripan · <span id="histName">Green</span></small>
+                <b id="histScore">0.00</b>
+              </div>
+              <p class="hist-note">Ilustrasi dengan distribusi sintetis. Pilih tingkat roasting di atas untuk mengganti referensi.</p>
+            </div>
+            <div class="hist-chart">
+              <svg id="histSvg" viewBox="0 0 560 300" role="img" aria-label="Ilustrasi histogram hue sampel dan referensi yang saling beririsan"></svg>
+              <figcaption>
+                <span class="key key--ref"></span>Referensi
+                <span class="key key--sample"></span>Sampel
+                <span class="key key--int"></span>Irisan
+              </figcaption>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================== C · CATEGORIES ============================== -->
+      <section class="section cats" id="categories">
+        <div class="wrap">
+          <header class="sec-head reveal">
+            <p class="kicker">C — Kategori Roasting</p>
+            <h2>Empat tahap, <em>empat identitas warna.</em></h2>
+          </header>
+
+          <div class="cards">
+            <article class="rcard rcard--green reveal" data-roast="green" tabindex="0" role="button" aria-label="Tampilkan roasting Green di hero">
+              <span class="rcard-n">01</span>
+              <img src="{{ url_for('static', filename='assets/beans/green-card.png') }}" alt="Biji kopi Green" loading="lazy" />
+              <div class="rcard-body">
+                <h3>Green</h3>
+                <p>Mentah dan belum disangrai. Nuansa zaitun sejuk dengan kulit kering dan kusam.</p>
+                <span class="rcard-link">Lihat di hero <i>↑</i></span>
+              </div>
+            </article>
+            <article class="rcard rcard--light reveal" data-roast="light" tabindex="0" role="button" aria-label="Tampilkan roasting Light di hero">
+              <span class="rcard-n">02</span>
+              <img src="{{ url_for('static', filename='assets/beans/light-card.png') }}" alt="Biji kopi Light roast" loading="lazy" />
+              <div class="rcard-body">
+                <h3>Light</h3>
+                <p>Madu dan karamel muda. Permukaan cerah dan kering, tanpa minyak terlihat.</p>
+                <span class="rcard-link">Lihat di hero <i>↑</i></span>
+              </div>
+            </article>
+            <article class="rcard rcard--medium reveal" data-roast="medium" tabindex="0" role="button" aria-label="Tampilkan roasting Medium di hero">
+              <span class="rcard-n">03</span>
+              <img src="{{ url_for('static', filename='assets/beans/medium-card.png') }}" alt="Biji kopi Medium roast" loading="lazy" />
+              <div class="rcard-body">
+                <h3>Medium</h3>
+                <p>Karamel pekat hingga mocha. Kedalaman seimbang dengan kilau tipis.</p>
+                <span class="rcard-link">Lihat di hero <i>↑</i></span>
+              </div>
+            </article>
+            <article class="rcard rcard--dark reveal" data-roast="dark" tabindex="0" role="button" aria-label="Tampilkan roasting Dark di hero">
+              <span class="rcard-n">04</span>
+              <img src="{{ url_for('static', filename='assets/beans/dark-card.png') }}" alt="Biji kopi Dark roast" loading="lazy" />
+              <div class="rcard-body">
+                <h3>Dark</h3>
+                <p>Espresso hingga nyaris hitam. Mengilap berminyak dengan kecerahan terendah.</p>
+                <span class="rcard-link">Lihat di hero <i>↑</i></span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- closing CTA -->
+      <section class="closing">
+        <div class="wrap reveal">
+          <h2>Punya biji kopi <em>di depan Anda?</em></h2>
+          <a href="/analisis" class="btn btn--gold"><span class="btn-fill"></span><span class="btn-label">Mulai Analisis</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============================== D · FOOTER ============================== -->
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="#home" aria-label="KopiLens">
+            <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+              <ellipse cx="16" cy="16" rx="9.5" ry="13" transform="rotate(32 16 16)" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <path d="M10.5 24.5c3-3.2 3.2-6.4 1.2-8.8s-1.8-5.6 1.6-8.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(32 16 16)" />
+            </svg>
+            <span class="logo-word">Kopi<em>Lens</em></span>
+          </a>
+          <p>
+            Sistem analisis warna biji kopi. KopiLens memakai pengolahan citra digital — segmentasi,
+            fitur RGB dan HSV, serta histogram HSV intersection — untuk memperkirakan tingkat roasting
+            biji kopi dari sebuah foto.
+          </p>
+          <p class="credit">Dibuat oleh <b>John</b> &amp; <b>Jane</b></p>
+        </div>
+        <nav class="footer-nav" aria-label="Navigasi footer">
+          <a href="/">Beranda</a>
+          <a href="/analisis">Analisis</a>
+          <a href="/riwayat">Riwayat</a>
+          <a href="/referensi">Data Referensi</a>
+        </nav>
+      </div>
+      <div class="footer-word" aria-hidden="true">KopiLens</div>
+      <div class="wrap footer-base">
+        <span>KopiLens · Pengolahan Citra Digital</span>
+        <span>Dibuat oleh John &amp; Jane</span>
+      </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/vendor/gsap.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/vendor/ScrollTrigger.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/vendor/lenis.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>
