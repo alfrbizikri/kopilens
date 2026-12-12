@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import cv2
 import numpy as np
@@ -7,19 +6,25 @@ import pickle
 from sklearn.svm import SVC
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score
 
 # =====================================
 # 1. LOKASI DATASET
 # =====================================
 
 BASE_DIR = Path(__file__).resolve().parent
-DATASET_DIR = BASE_DIR / "dataset_validasi"
 
-FOLDERS = {
-    "Coffee": DATASET_DIR / "Coffe",
-    "Non-Coffee": DATASET_DIR / "Non-Coffe"
-}
+# Dataset asli: hanya folder train
+DATASET_KOPI = BASE_DIR / "dataset" / "archive" / "train"
+
+# Dataset gambar bukan kopi
+DATASET_NON_KOPI = BASE_DIR / "dataset_validasi" / "Non-Coffe"
+
+KATEGORI_KOPI = [
+    "Green",
+    "Light",
+    "Medium",
+    "Dark"
+]
 
 MODEL_DIR = BASE_DIR / "models"
 MODEL_DIR.mkdir(exist_ok=True)
@@ -57,11 +62,14 @@ def ekstraksi_fitur(gambar):
 fitur = []
 label = []
 
-for nama_kelas, folder in FOLDERS.items():
+# Mengambil gambar dari empat kategori kopi
+for kategori in KATEGORI_KOPI:
+
+    folder = DATASET_KOPI / kategori
 
     if not folder.exists():
         raise FileNotFoundError(
-            f"Folder tidak ditemukan: {folder}"
+            f"Folder kopi tidak ditemukan: {folder}"
         )
 
     daftar_gambar = [
@@ -69,12 +77,7 @@ for nama_kelas, folder in FOLDERS.items():
         if f.is_file() and f.suffix.lower() in EXTENSIONS
     ]
 
-    if len(daftar_gambar) == 0:
-        raise ValueError(
-            f"Tidak ada gambar di folder: {folder}"
-        )
-
-    print(f"\nKelas: {nama_kelas}")
+    jumlah = 0
 
     for file in daftar_gambar:
 
@@ -87,21 +90,55 @@ for nama_kelas, folder in FOLDERS.items():
         gambar = cv2.resize(gambar, (224, 224))
 
         fitur.append(ekstraksi_fitur(gambar))
-        label.append(nama_kelas)
+        label.append("Coffee")
 
-        print("Dibaca:", file.name)
+        jumlah += 1
+
+    print(f"{kategori}: {jumlah} gambar kopi")
+
+
+# Mengambil gambar Non-Coffee
+if not DATASET_NON_KOPI.exists():
+    raise FileNotFoundError(
+        f"Folder Non-Coffee tidak ditemukan: {DATASET_NON_KOPI}"
+    )
+
+daftar_non_kopi = [
+    f for f in DATASET_NON_KOPI.rglob("*")
+    if f.is_file() and f.suffix.lower() in EXTENSIONS
+]
+
+jumlah_non_kopi = 0
+
+for file in daftar_non_kopi:
+
+    gambar = cv2.imread(str(file))
+
+    if gambar is None:
+        print("Gagal membaca:", file.name)
+        continue
+
+    gambar = cv2.resize(gambar, (224, 224))
+
+    fitur.append(ekstraksi_fitur(gambar))
+    label.append("Non-Coffee")
+
+    jumlah_non_kopi += 1
 
 
 # =====================================
-# 4. MEMERIKSA JUMLAH DATA
+# 4. MEMERIKSA DATA
 # =====================================
+
+print("\nJumlah data pelatihan:")
+print("Coffee     :", label.count("Coffee"))
+print("Non-Coffee :", label.count("Non-Coffee"))
 
 if len(set(label)) < 2:
     raise ValueError("Dataset harus memiliki dua kelas.")
 
-print("\nJumlah data:")
-print("Coffee     :", label.count("Coffee"))
-print("Non-Coffee :", label.count("Non-Coffee"))
+if jumlah_non_kopi == 0:
+    raise ValueError("Tidak ada gambar Non-Coffee yang berhasil dibaca.")
 
 
 # =====================================
@@ -126,8 +163,7 @@ model.fit(X, y)
 with open(MODEL_PATH, "wb") as file:
     pickle.dump(model, file)
 
-print("\nModel berhasil dilatih!")
+print("\nModel validasi berhasil dilatih!")
 print("Model disimpan di:", MODEL_PATH)
-
-print("\nKelas model:", model.classes_)
-print("Jumlah gambar:", len(X))
+print("Kelas model:", model.classes_)
+print("Total gambar:", len(X))
